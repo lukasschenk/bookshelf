@@ -1,0 +1,9 @@
+Django>=5.2
+djangorestframework>=3.15
+django-cors-headers>=4.4
+PyMySQL>=1.1
+Pillow>=10
+requests>=2.31
+beautifulsoup4>=4.12
+# ML extractor (local package). For the OCR model also install:  pip install -e "../ml[easyocr]"
+-e ../ml

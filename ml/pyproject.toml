@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bookshelf-ml"
+version = "0.1.0"
+description = "Extract book titles and authors from a photo of a bookshelf."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python-headless>=4.8",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+# Deep-learning OCR (CRAFT text detector + CRNN recognizer). Recommended.
+easyocr = ["easyocr>=1.7"]
+# Lightweight alternative; needs the `tesseract` binary installed on the system.
+tesseract = ["pytesseract>=0.3.10"]
+
+[project.scripts]
+bookshelf-extract = "bookshelf_ml.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bookshelf_ml*"]

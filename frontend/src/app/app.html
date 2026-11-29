@@ -1,0 +1,38 @@
+<nav class="navbar navbar-expand-md navbar-dark bg-primary mb-4 shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" routerLink="/"><i class="bi bi-book-half me-2"></i>Bookworm</a>
+
+    @if (auth.isLoggedIn()) {
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/scan" routerLinkActive="active"><i class="bi bi-camera me-1"></i>Scan
+              @if (scans.activeCount()) {
+                <span class="badge rounded-pill text-bg-warning ms-1" title="Photos being scanned in the background">
+                  <span class="spinner-grow spinner-grow-sm" style="width: .5rem; height: .5rem"></span>
+                  {{ scans.activeCount() }}
+                </span>
+              }
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/library" routerLinkActive="active"><i class="bi bi-bookshelf me-1"></i>My books</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/offers" routerLinkActive="active"><i class="bi bi-tags me-1"></i>Offers</a>
+          </li>
+        </ul>
+        <span class="navbar-text me-3"><i class="bi bi-person-circle me-1"></i>{{ auth.user()?.username }}</span>
+        <button class="btn btn-outline-light btn-sm" (click)="auth.logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+      </div>
+    }
+  </div>
+</nav>
+
+<main class="container pb-5">
+  <router-outlet />
+</main>

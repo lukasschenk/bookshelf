@@ -1,0 +1,17 @@
+# MariaDB for development:  podman compose up -d   (or docker compose up -d)
+services:
+  db:
+    image: docker.io/library/mariadb:11.4
+    environment:
+      MARIADB_DATABASE: bookworm
+      MARIADB_USER: bookworm
+      MARIADB_PASSWORD: bookworm
+      MARIADB_ROOT_PASSWORD: root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - bookworm-db:/var/lib/mysql
+
+volumes:
+  bookworm-db:

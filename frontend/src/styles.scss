@@ -1,0 +1,154 @@
+// Bootstrap (Sass source, so variables can be customised here)
+$primary: #6b4f2a;
+$secondary: #8a8172;
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+@import "bootstrap/scss/bootstrap";
+
+body {
+  background: #f6f3ee;
+}
+
+.navbar-brand .bi {
+  font-size: 1.3rem;
+}
+
+// Book grid cell
+.book-cell {
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+  }
+
+  .cover {
+    width: 64px;
+    height: 96px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border-radius: 0.25rem;
+    background: var(--bs-secondary-bg);
+  }
+
+  .cover-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bs-secondary-color);
+    font-size: 1.75rem;
+  }
+
+  .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &.discovered {
+    border-style: dashed;
+    border-color: var(--bs-warning);
+  }
+
+  &.highlight {
+    outline: 3px solid var(--bs-primary);
+  }
+}
+
+.add-cell {
+  border: 2px dashed var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  min-height: 160px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+  }
+}
+
+// Scan preview with spine overlays
+.scan-preview {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+
+  img {
+    max-width: 100%;
+    max-height: 60vh;
+    display: block;
+    border-radius: 0.375rem;
+  }
+
+  .spine-box {
+    position: absolute;
+    border: 2px solid rgba(25, 135, 84, 0.9);
+    background: rgba(25, 135, 84, 0.12);
+    cursor: pointer;
+
+    &.unmatched {
+      border-color: rgba(255, 153, 0, 0.95);
+      background: rgba(255, 153, 0, 0.12);
+    }
+
+    &.active {
+      background: rgba(13, 110, 253, 0.3);
+      border-color: #0d6efd;
+    }
+  }
+}
+
+.dropzone {
+  border: 2px dashed var(--bs-border-color);
+  border-radius: 0.5rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--bs-body-bg);
+
+  &.over {
+    border-color: var(--bs-primary);
+    background: rgba(107, 79, 42, 0.06);
+  }
+}
+
+// Background scan tiles
+.scan-tile {
+  cursor: pointer;
+  overflow: hidden;
+
+  &.selected {
+    outline: 3px solid var(--bs-primary);
+  }
+
+  .scan-thumb {
+    position: relative;
+    height: 110px;
+    background: var(--bs-secondary-bg);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .scan-thumb-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .scan-dismiss {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 0 0.3rem;
+    line-height: 1.4;
+    opacity: 0.85;
+  }
+}

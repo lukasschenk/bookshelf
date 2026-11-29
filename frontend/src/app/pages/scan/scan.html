@@ -1,0 +1,200 @@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Scan bookshelves</h1>
+    <p class="text-body-secondary mb-0">
+      Add one or more photos – each is recognised in the background while you keep working.
+    </p>
+  </div>
+</div>
+
+<!-- Photo intake -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="dropzone mb-0" [class.over]="dragOver()" [class.py-3]="scans.jobs().length"
+         (dragover)="$event.preventDefault(); dragOver.set(true)" (dragleave)="dragOver.set(false)"
+         (drop)="onDrop($event)">
+      @if (!scans.jobs().length) {
+        <i class="bi bi-images fs-1 d-block mb-2 text-primary"></i>
+      }
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <label class="btn btn-primary mb-0">
+          <i class="bi bi-camera me-1"></i>Take a photo
+          <input type="file" accept="image/*" capture="environment" class="d-none" (change)="onFileInput($event)" />
+        </label>
+        <label class="btn btn-outline-primary mb-0">
+          <i class="bi bi-images me-1"></i>Choose images
+          <input type="file" accept="image/*" multiple class="d-none" (change)="onFileInput($event)" />
+        </label>
+      </div>
+      <span class="d-block small text-body-secondary mt-2">
+        …or drop several photos here. Scanning starts right away. Spines upright, good light, max. {{ maxFileMb }} MB each.
+      </span>
+    </div>
+
+    @if (scans.jobs().length) {
+      <!-- One tile per photo -->
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-6 g-2 mt-2">
+        @for (job of scans.jobs(); track job.key) {
+          <div class="col">
+            <div class="card h-100 scan-tile" [class.selected]="selectedKey() === job.key" role="button" tabindex="0"
+                 (click)="select(job)" (keydown.enter)="select(job)" [attr.aria-label]="job.name">
+              <div class="scan-thumb">
+                @if (job.previewUrl) {
+                  <img [src]="job.previewUrl" alt="" loading="lazy" />
+                } @else {
+                  <div class="d-flex h-100 align-items-center justify-content-center text-body-secondary"><i class="bi bi-file-earmark-x fs-3"></i></div>
+                }
+                @if (isActive(job.phase)) {
+                  <div class="scan-thumb-overlay">
+                    @if (job.phase === 'uploading') {
+                      <i class="bi bi-cloud-arrow-up fs-4"></i>
+                    } @else if (job.phase === 'pending') {
+                      <i class="bi bi-hourglass-split fs-4"></i>
+                    } @else {
+                      <span class="spinner-border"></span>
+                    }
+                  </div>
+                }
+                @if (job.phase !== 'processing') {
+                  <button type="button" class="btn btn-sm btn-light scan-dismiss" title="Remove from list (books are kept)"
+                          (click)="dismiss(job, $event)"><i class="bi bi-x-lg"></i></button>
+                }
+              </div>
+              <div class="card-body p-2 small">
+                <div class="text-truncate fw-semibold" [title]="job.name">{{ job.name }}</div>
+                <div class="text-truncate"
+                     [class.text-success]="job.phase === 'done' && job.scan?.book_count"
+                     [class.text-danger]="job.phase === 'failed'"
+                     [class.text-body-secondary]="job.phase !== 'failed' && !(job.phase === 'done' && job.scan?.book_count)"
+                     [title]="job.error || statusText(job)">
+                  @if (job.phase === 'done') { <i class="bi bi-check-circle me-1"></i> }
+                  @if (job.phase === 'failed') { <i class="bi bi-exclamation-circle me-1"></i> }
+                  {{ statusText(job) }}
+                </div>
+                @if (job.phase === 'uploading') {
+                  <div class="progress mt-1" style="height: 4px" role="progressbar" [attr.aria-valuenow]="job.progress">
+                    <div class="progress-bar" [style.width.%]="job.progress"></div>
+                  </div>
+                }
+                @if (job.phase === 'failed' && job.scan) {
+                  <button type="button" class="btn btn-link btn-sm p-0" (click)="retry(job, $event)">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Retry
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Selected photo with detected spines -->
+    @if (selected(); as job) {
+      <div class="row g-3 align-items-start mt-1">
+        <div class="col-lg-8 text-center">
+          @if (job.previewUrl) {
+            <div class="scan-preview">
+              <img #img [src]="job.previewUrl" alt="Bookshelf photo" (load)="onImageLoad(img)" />
+              @for (box of boxes(); track box.id) {
+                <div class="spine-box" [class.unmatched]="!box.matched" [class.active]="hoverId() === box.id"
+                     [style]="box.style" [title]="box.title" (click)="scrollToBook(box.id)"
+                     (mouseenter)="hoverId.set(box.id)" (mouseleave)="hoverId.set(null)"></div>
+              }
+            </div>
+          }
+        </div>
+        <div class="col-lg-4">
+          <div class="small text-body-secondary mb-2 text-truncate"><i class="bi bi-image me-1"></i>{{ job.name }}</div>
+          @switch (job.phase) {
+            @case ('uploading') {
+              <div class="alert alert-info">Uploading… {{ job.progress }}%</div>
+            }
+            @case ('pending') {
+              <div class="alert alert-info"><i class="bi bi-hourglass-split me-1"></i>{{ statusText(job) }}. You can keep adding photos.</div>
+            }
+            @case ('processing') {
+              <div class="alert alert-info d-flex align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm"></span>
+                <div>Detecting spines and reading titles…<br /><span class="small">Usually 20–60 seconds. Feel free to continue meanwhile.</span></div>
+              </div>
+            }
+            @case ('done') {
+              @if (job.scan!.book_count || job.scan!.duplicates) {
+                <div class="alert alert-success py-2">
+                  <i class="bi bi-check-circle me-1"></i>{{ job.scan!.book_count }} new book(s) found.
+                  @if (job.scan!.duplicates) {
+                    <div class="small">{{ job.scan!.duplicates }} already in your library – skipped.</div>
+                  }
+                  <div class="small">Green boxes were matched with a catalogue, orange ones need checking. Click a box to jump to the book.</div>
+                </div>
+              } @else {
+                <div class="alert alert-warning py-2">
+                  No books recognised. Try a sharper, well-lit photo taken straight on – or add the books manually.
+                </div>
+              }
+            }
+            @case ('failed') {
+              <div class="alert alert-danger py-2">
+                <i class="bi bi-exclamation-triangle me-1"></i>{{ job.error || 'Scan failed.' }}
+                @if (job.scan) {
+                  <div><button class="btn btn-sm btn-outline-danger mt-2" (click)="retry(job, $event)">Retry</button></div>
+                }
+              </div>
+            }
+          }
+          <button class="btn btn-link btn-sm text-body-secondary px-0" (click)="selectedKey.set(null)">Hide photo</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Book grid -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h2 class="h5 mb-0">
+    Books to review
+    <span class="badge text-bg-secondary align-middle">{{ books().length }}</span>
+  </h2>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-primary" (click)="adding.set(true)" [disabled]="adding()">
+      <i class="bi bi-plus-lg me-1"></i>Add manually
+    </button>
+    <button class="btn btn-sm btn-success" (click)="saveAll()" [disabled]="!discovered().length || bulkBusy()">
+      <i class="bi bi-check2-all me-1"></i>Save all discovered ({{ discovered().length }})
+    </button>
+  </div>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3">
+  <!-- First cell: manual entry -->
+  <div class="col">
+    @if (adding()) {
+      <div class="card h-100 border-primary">
+        <div class="card-header bg-transparent fw-semibold"><i class="bi bi-pencil-square me-1"></i>New book</div>
+        <div class="card-body">
+          <app-book-form submitLabel="Add" [busy]="addBusy()" [error]="addError()" (submitted)="addManual($event)"
+                         (cancelled)="adding.set(false); addError.set('')" />
+        </div>
+      </div>
+    } @else {
+      <div class="card h-100 add-cell d-flex align-items-center justify-content-center" role="button" tabindex="0"
+           (click)="adding.set(true)" (keydown.enter)="adding.set(true)">
+        <div class="text-center">
+          <i class="bi bi-plus-circle fs-2 d-block"></i>
+          Add a book manually
+        </div>
+      </div>
+    }
+  </div>
+
+  @for (book of books(); track book.id) {
+    <app-book-card [attr.id]="'book-' + book.id" [book]="book" [highlight]="hoverId() === book.id"
+                   (changed)="onChanged($event)" (removed)="onRemoved($event)" (hovered)="hoverId.set($event)" />
+  }
+</div>
+
+@if (!loading() && !books().length) {
+  <p class="text-center text-body-secondary mt-4">
+    Nothing to review. Scan a shelf above, add a book manually, or browse <a routerLink="/library">your library</a>.
+  </p>
+}
